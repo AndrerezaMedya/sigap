@@ -1,4 +1,5 @@
 import { globalCache } from "@/lib/cache";
+import { haversineKm } from "@/lib/geo";
 import type { EnvironmentalContext, SourceMeta } from "@/lib/types";
 
 // PetaBencana API documentation: https://docs.petabencana.id/routes/laporan-urun-daya
@@ -18,18 +19,6 @@ function floodMeta(areaLabel: string): SourceMeta {
     updatedAt: new Date().toISOString(),
     ttlMs: CACHE_TTL_MS,
   };
-}
-
-// ── Haversine distance (km) ──────────────────────────────────────────────────
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 // ── Map coordinates to PetaBencana admin code (ISO 3166-2:ID) ───────────────

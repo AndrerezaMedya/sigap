@@ -32,12 +32,13 @@ export type UserContext = {
   locationName: string;
   lat?: number;
   lng?: number;
-  adm4Code?: string;
   destination?: string;
   activity?: ActivityType;
   transportMode?: TransportMode;
   plannedTime: string;
   userQuestion?: string;
+  /** Optional free-text details for a planned trip */
+  tripNotes?: string;
   profile?: UserProfile;
 };
 
@@ -59,7 +60,8 @@ export type WeatherPoint = {
 };
 
 export type WeatherContext = {
-  source: "BMKG" | "Fallback";
+  /** "Unavailable": no BMKG forecast for this location */
+  source: "BMKG" | "Unavailable";
   locationLabel: string;
   analysisDate?: string;
   summary: string;

@@ -13,6 +13,7 @@ export interface TripContext {
   destination: string;
   transportMode: TransportMode;
   plannedTime: string; // ISO string
+  notes?: string;
 }
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
@@ -210,6 +211,13 @@ function buildPrompt(
     ? `\n\nPertanyaan spesifik dari pengguna:\n"${userQuestion}"\n\nJawab pertanyaan ini secara langsung dalam field "headline" dan "recommendation". Berikan jawaban yang kontekstual dan membantu keputusan mereka.`
     : "";
 
+  // General mode: no planned trip, no chosen activity or transport, and no
+  // question to answer (first load, or an empty submit from the Ask tab).
+  // A question turns it off, otherwise the rules below would forbid answering
+  // things like "motor atau mobil?".
+  const isGeneralMode =
+    !tripContext && !context.activityIntent && !context.transportMode && !userQuestion;
+
   // Only mention transport mode when user is actively planning a trip.
   // Without a trip context, leading with mainTransport causes Gemini to
   // always frame the initial recommendation as "should I ride my vehicle",
@@ -218,15 +226,13 @@ function buildPrompt(
     ? `\n\nPROFIL PENGGUNA (PERSONA):
 Pengguna ini adalah seorang [${userProfile.occupation}] dengan rentang usia [${userProfile.ageGroup}]. Catatan kesehatan: [${userProfile.healthNotes || "Tidak ada"}].
 Instruksi Personalisasi: Sesuaikan rekomendasi dengan gaya hidup dan usia mereka.${
-  !tripContext
+  isGeneralMode
     ? ` Karena tidak ada rencana perjalanan spesifik, ini adalah cek kondisi lingkungan umum. Fokus pada: apakah aman untuk beraktivitas outdoor, risiko cuaca, kualitas udara, atau waktu terbaik keluar rumah. DILARANG KERAS menyebut moda transportasi spesifik (motor, mobil, sepeda, dll) dalam headline maupun rekomendasi.`
     : ` Moda transportasi utama mereka adalah [${userProfile.mainTransport}] — pertimbangkan ini dalam evaluasi rute.`
 } Perhatikan juga Indeks UV (uvIndex) untuk menyarankan pelindung matahari jika UV tinggi (>5).`
     : "";
 
-  // When no activity/transport was explicitly chosen (first-load, general query),
-  // inject a strong directive to keep the recommendation general.
-  const isGeneralMode = !tripContext && !context.activityIntent && !context.transportMode;
+  // In general mode, inject a strong directive to keep the recommendation general.
   const generalModeBlock = isGeneralMode
     ? `\n\nMODE ANALISIS: UMUM (BUKAN RENCANA PERJALANAN)
 Pengguna BELUM memilih aktivitas atau moda transportasi. Ini adalah cek kondisi lingkungan umum.
@@ -250,14 +256,23 @@ Pengguna sedang merencanakan perjalanan dengan detail berikut:
 - Titik Berangkat  : ${tripContext.origin}
 - Tujuan           : ${tripContext.destination}
 - Moda Transportasi: ${TRANSPORT_LABEL[tripContext.transportMode] ?? tripContext.transportMode}
-- Waktu Berangkat  : ${new Date(tripContext.plannedTime).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" })}
+- Waktu Berangkat  : ${new Date(tripContext.plannedTime).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" })}${
+  tripContext.notes ? `\n- Catatan Pengguna : "${tripContext.notes}" (pertimbangkan dalam rekomendasi)` : ""
+}
 
 Fokus UTAMA: Evaluasi apakah rute ini aman dan optimal pada waktu tersebut berdasarkan kondisi lalu lintas, cuaca, dan lingkungan. Headline dan rekomendasi HARUS spesifik tentang perjalanan ini (sebutkan asal, tujuan, atau moda). Jangan memberikan rekomendasi generik tentang cuaca saja.`
     : "";
 
+  const noForecastBlock =
+    context.weather.source === "Unavailable"
+      ? `\n\nPRAKIRAAN CUACA TIDAK TERSEDIA:
+Tidak ada prakiraan BMKG untuk lokasi ini.
+JANGAN mengarang suhu, hujan, atau kondisi cuaca. Sebut cuaca hanya bila ada di field microclimate atau wind yang source-nya bukan "Fallback"; jika tidak ada, nyatakan bahwa cuaca tidak diketahui.`
+      : "";
+
   return `Anda adalah SIGAP, Smart Intelligent Guide for Activity Planning.
 
-Tugas Anda adalah mengubah konteks lingkungan menjadi rekomendasi keputusan yang ringkas, praktis, dan manusiawi. Jangan bertindak sebagai chatbot umum. Fokus pada keputusan: aman/tidak untuk beraktivitas, kapan waktu terbaik, risiko utama, dan alasan.${personaBlock}${tripBlock}${generalModeBlock}
+Tugas Anda adalah mengubah konteks lingkungan menjadi rekomendasi keputusan yang ringkas, praktis, dan manusiawi. Jangan bertindak sebagai chatbot umum. Fokus pada keputusan: aman/tidak untuk beraktivitas, kapan waktu terbaik, risiko utama, dan alasan.${personaBlock}${tripBlock}${generalModeBlock}${noForecastBlock}
 
 Pengguna mungkin bertanya dengan bahasa sehari-hari (contoh: "ntar sore mau keluar jam 4, mending pake motor atau mobil?"). Pahami intent mereka dan berikan rekomendasi yang relevan.
 

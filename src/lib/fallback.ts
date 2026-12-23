@@ -2,52 +2,38 @@ import type {
   DecisionRecommendation,
   EnvironmentalContext,
   RiskLevel,
-  SourceMeta,
-  WeatherContext,
 } from "@/lib/types";
 
-const FALLBACK_TTL_MS = 1000 * 60 * 30;
-
-function nowIso(): string {
-  return new Date().toISOString();
-}
-
-function createSourceMeta(areaLabel: string): SourceMeta {
+/** Used when there is no forecast: it must not judge the weather either way. */
+function createNoForecastRecommendation(
+  context: EnvironmentalContext,
+): DecisionRecommendation {
   return {
-    areaLabel,
-    updatedAt: nowIso(),
-    ttlMs: FALLBACK_TTL_MS,
-  };
-}
-
-export function createFallbackWeather(locationLabel: string): WeatherContext {
-  const now = new Date();
-  const hourMs = 60 * 60 * 1000;
-  const sourceMeta = createSourceMeta(locationLabel);
-
-  return {
-    source: "Fallback",
-    locationLabel,
-    analysisDate: now.toISOString(),
-    summary:
-      "Data demo menunjukkan cuaca berawan dengan peluang hujan ringan menjelang sore.",
-    forecast: [0, 1, 2, 3].map((offset) => ({
-      localDatetime: new Date(now.getTime() + offset * hourMs).toISOString(),
-      temperatureCelsius: 29 - Math.min(offset, 2),
-      humidityPercent: 78 + offset * 3,
-      precipitationMm: offset < 2 ? 0 : 1.2,
-      weatherDescription: offset < 2 ? "Berawan" : "Hujan ringan",
-      windSpeedKmh: 8 + offset,
-      cloudCoverPercent: 70 + offset * 5,
-      visibilityText: "Baik",
-    })),
-    sourceMeta,
+    riskLevel: "moderate",
+    statusLabel: "Data Cuaca Kosong",
+    headline: "Prakiraan cuaca tidak tersedia untuk lokasi ini.",
+    recommendation:
+      "SIGAP tidak mendapatkan prakiraan BMKG untuk lokasi ini. Cek prakiraan setempat sebelum beraktivitas.",
+    reasoning: [
+      context.weather.summary,
+      context.traffic.summary,
+      context.flood.summary,
+    ],
+    confidence: 0.3,
+    bestWindow: "Tidak diketahui",
+    timeline: [],
+    dataNotes: ["Prakiraan cuaca BMKG tidak tersedia untuk lokasi ini."],
+    activityComparison: [],
   };
 }
 
 export function createFallbackRecommendation(
   context: EnvironmentalContext,
 ): DecisionRecommendation {
+  if (context.weather.source === "Unavailable") {
+    return createNoForecastRecommendation(context);
+  }
+
   const upcomingRain = context.weather.forecast.some((item) =>
     item.weatherDescription.toLowerCase().includes("hujan"),
   );
@@ -92,6 +78,15 @@ export function createFallbackRecommendation(
     },
   ];
 
+  // Name only the sources that really are missing from this response.
+  const unavailable = [
+    { label: "AQI", source: context.aqi.source },
+    { label: "lalu lintas", source: context.traffic.source },
+    { label: "banjir", source: context.flood.source },
+  ]
+    .filter((item) => item.source === "Fallback")
+    .map((item) => item.label);
+
   return {
     riskLevel,
     statusLabel: upcomingRain ? "Caution" : "Nyaman",
@@ -106,7 +101,7 @@ export function createFallbackRecommendation(
       context.traffic.summary,
       context.flood.summary,
     ],
-    confidence: context.weather.source === "BMKG" ? 0.72 : 0.56,
+    confidence: 0.72,
     bestWindow: upcomingRain ? "Sekarang - 30 menit ke depan" : "1 jam ke depan",
     timeline: context.weather.forecast.slice(0, 4).map((item) => ({
       time: new Date(item.localDatetime).toLocaleTimeString("id-ID", {
@@ -124,7 +119,9 @@ export function createFallbackRecommendation(
     })),
     dataNotes: [
       `Sumber cuaca: ${context.weather.source}`,
-      "AQI, lalu lintas, dan banjir masih memakai fallback sampai kredensial GCP/API tersedia.",
+      ...(unavailable.length > 0
+        ? [`Data ${unavailable.join(", ")} tidak tersedia, memakai nilai fallback.`]
+        : []),
     ],
     activityComparison,
   };

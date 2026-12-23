@@ -1,4 +1,3 @@
-import { createFallbackWeather } from "@/lib/fallback";
 import type { WeatherContext, WeatherPoint } from "@/lib/types";
 
 const BMKG_FORECAST_URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca";
@@ -91,7 +90,7 @@ function normalizeBmkgResponse(
     summary: first
       ? `${first.weatherDescription} dengan suhu ${first.temperatureCelsius ?? "-"
       }°C dan kelembapan ${first.humidityPercent ?? "-"}%.`
-      : "Data BMKG tersedia, tetapi prakiraan rinci belum ditemukan.",
+      : "",
     forecast,
     sourceMeta: {
       areaLabel: data.lokasi?.desa || fallbackLabel,
@@ -101,14 +100,24 @@ function normalizeBmkgResponse(
   };
 }
 
+export function createUnavailableWeather(locationLabel: string): WeatherContext {
+  return {
+    source: "Unavailable",
+    locationLabel,
+    summary: "Prakiraan cuaca BMKG tidak tersedia untuk lokasi ini.",
+    forecast: [],
+    sourceMeta: {
+      areaLabel: locationLabel,
+      updatedAt: new Date().toISOString(),
+      ttlMs: CACHE_TTL_MS,
+    },
+  };
+}
+
 export async function getBmkgWeather(
-  adm4Code: string | undefined,
+  adm4Code: string,
   fallbackLabel: string,
 ): Promise<WeatherContext> {
-  if (!adm4Code) {
-    return createFallbackWeather(fallbackLabel);
-  }
-
   const cacheKey = `bmkg_${adm4Code}`;
   const cached = globalCache.get(cacheKey) as WeatherContext | null;
   if (cached) {
@@ -127,11 +136,15 @@ export async function getBmkgWeather(
     const payload = (await response.json()) as BmkgResponse;
     const weather = normalizeBmkgResponse(payload, fallbackLabel);
 
+    if (weather.forecast.length === 0) {
+      return createUnavailableWeather(fallbackLabel);
+    }
+
     globalCache.set(cacheKey, weather, CACHE_TTL_MS);
 
     return weather;
   } catch (error) {
-    console.error("BMKG weather fallback activated", error);
-    return createFallbackWeather(fallbackLabel);
+    console.error("BMKG forecast unavailable", error);
+    return createUnavailableWeather(fallbackLabel);
   }
 }

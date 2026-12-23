@@ -1,4 +1,5 @@
-import { getBmkgWeather } from "@/lib/bmkg";
+import { findNearestAdm4 } from "@/lib/adm4";
+import { createUnavailableWeather, getBmkgWeather } from "@/lib/bmkg";
 import { getAirQuality } from "@/lib/aqi";
 import { getTrafficConditions } from "@/lib/traffic";
 import { getFloodAlerts } from "@/lib/flood";
@@ -11,11 +12,18 @@ export async function buildEnvironmentalContext(
 ): Promise<EnvironmentalContext> {
   const areaLabel = userContext.locationName;
   const nowIso = new Date().toISOString();
+  const { lat, lng } = userContext;
+  const adm4Code =
+    typeof lat === "number" && typeof lng === "number"
+      ? findNearestAdm4(lat, lng)
+      : null;
 
   // Use Promise.allSettled to fetch all contexts concurrently. 
   // If one fails, the others still succeed (Fallback logic).
   const [weatherResult, microclimateResult, aqiResult, trafficResult, windResult, floodResult] = await Promise.allSettled([
-    getBmkgWeather(userContext.adm4Code, userContext.locationName),
+    adm4Code
+      ? getBmkgWeather(adm4Code, userContext.locationName)
+      : createUnavailableWeather(userContext.locationName),
     getMicroclimate(userContext.lat, userContext.lng, areaLabel),
     getAirQuality(userContext.lat, userContext.lng, areaLabel),
     getTrafficConditions(
@@ -29,19 +37,9 @@ export async function buildEnvironmentalContext(
     getFloodAlerts(userContext.lat, userContext.lng, areaLabel),
   ]);
 
-  const weather = weatherResult.status === "fulfilled" 
-    ? weatherResult.value 
-    : {
-        source: "Fallback" as const,
-        locationLabel: userContext.locationName,
-        summary: "Gagal memuat cuaca BMKG.",
-        forecast: [],
-        sourceMeta: {
-          areaLabel,
-          updatedAt: nowIso,
-          ttlMs: 1000 * 60 * 60,
-        },
-      };
+  const weather = weatherResult.status === "fulfilled"
+    ? weatherResult.value
+    : createUnavailableWeather(userContext.locationName);
   const granularArea = weather.locationLabel.split(",")[0]?.trim() || areaLabel;
 
   const microclimateBase = microclimateResult.status === "fulfilled"
@@ -156,7 +154,7 @@ export async function buildEnvironmentalContext(
       label: weather.locationLabel || userContext.locationName,
       lat: userContext.lat,
       lng: userContext.lng,
-      adm4Code: userContext.adm4Code,
+      adm4Code: adm4Code ?? undefined,
     },
     timestamp: new Date().toISOString(),
     plannedTime: userContext.plannedTime,

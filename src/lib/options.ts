@@ -13,5 +13,4 @@ export const DEFAULT_DEMO_LOCATION = {
   label: "Mendeteksi lokasi...",
   lat: -6.9025,
   lng: 107.6188,
-  adm4Code: "32.73.14.1002", // Bandung Wetan - Citarum
 };

@@ -70,7 +70,7 @@ function formatGranularArea(areaLabel: string | undefined): string {
 }
 
 function getFreshnessState(source: string, sourceMeta: SourceMeta | undefined): FreshnessState {
-  if (source === "Fallback") {
+  if (source === "Fallback" || source === "Unavailable") {
     return "fallback";
   }
 
@@ -201,7 +201,10 @@ export default function GroundTruthSheet({
         title: "BMKG Meteorologi",
         accentClass: "bmkg",
         freshness: getFreshnessState(context.weather.source, context.weather.sourceMeta),
-        attribution: buildAttribution("BMKG", context.weather.sourceMeta),
+        attribution:
+          context.weather.source === "Unavailable"
+            ? "BMKG · tidak tersedia untuk lokasi ini"
+            : buildAttribution("BMKG", context.weather.sourceMeta),
         metrics: [
           { value: formatNumber(weatherNow?.temperatureCelsius, "°C"), label: "Suhu" },
           { value: formatNumber(weatherNow?.humidityPercent, "%"), label: "Kelembapan" },

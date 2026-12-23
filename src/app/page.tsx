@@ -106,6 +106,9 @@ const RISK_STYLE: Record<
   high_risk: { label: "Risiko Tinggi", badgeClass: "risk", icon: ShieldAlert },
 };
 
+/* Longest the first recommendation waits for GPS before using the default location. */
+const GEO_WAIT_MS = 10_000;
+
 function getNowForInput() {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -115,7 +118,6 @@ function getNowForInput() {
 export default function Home() {
   /* Form state */
   const [locationName, setLocationName] = useState("");
-  const [adm4Code] = useState(DEFAULT_DEMO_LOCATION.adm4Code);
   const [lat, setLat] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lat);
   const [lng, setLng] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lng);
   const [destination, setDestination] = useState("");
@@ -123,8 +125,11 @@ export default function Home() {
   const [transportMode, setTransportMode] = useState<TransportMode>("motorcycle");
   const [plannedTime, setPlannedTime] = useState(getNowForInput);
   const [userQuestion, setUserQuestion] = useState("");
+  const [tripNotes, setTripNotes] = useState("");
   const [userProfile, setUserProfile] = useState<import("@/lib/types").UserProfile | null>(null);
   const [geoDetected, setGeoDetected] = useState(false);
+  const [geoTimedOut, setGeoTimedOut] = useState(false);
+  const [autoFetchPending, setAutoFetchPending] = useState(false);
 
   /* Results & UI state */
   const [result, setResult] = useState<RecommendationResponse | null>(null);
@@ -209,18 +214,37 @@ export default function Home() {
 
       if (!hasFetchedInitial && savedPersona) {
         setHasFetchedInitial(true);
-        setTimeout(() => handleSubmit(), 100);
+        requestAutoFetch();
       } else if (!hasFetchedInitial && !savedPersona) {
         setTimeout(() => setShowPersonaModal(true), 500);
       }
     };
 
     initializeApp();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFetchedInitial]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setGeoTimedOut(true), GEO_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Submitting from here, not from where it was requested, means handleSubmit
+  // sees the coordinates that GPS delivered.
+  useEffect(() => {
+    if (!autoFetchPending || !(geoDetected || geoTimedOut)) return;
+    const timer = setTimeout(() => handleSubmit(), 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoFetchPending, geoDetected, geoTimedOut]);
+
+  function requestAutoFetch() {
+    setIsLoading(true);
+    setAutoFetchPending(true);
+  }
 
   async function handleSubmit(e?: FormEvent) {
     e?.preventDefault();
+    setAutoFetchPending(false);
     setIsLoading(true);
     setError(null);
     setResult(null); // Clear old result so hero card enters loading state immediately
@@ -235,12 +259,12 @@ export default function Home() {
       locationName,
       lat,
       lng,
-      adm4Code,
       destination: activeTab === "plan" ? (destination || undefined) : undefined,
-      activity,
+      activity: activeTab === "plan" ? activity : undefined,
       transportMode: activeTab === "plan" ? transportMode : undefined,
       plannedTime: new Date(plannedTime).toISOString(),
       userQuestion: activeTab === "ask" ? (userQuestion || undefined) : undefined,
+      tripNotes: activeTab === "plan" ? (tripNotes || undefined) : undefined,
       profile: profileData,
     };
 
@@ -278,7 +302,7 @@ export default function Home() {
                 setUserProfile(profile);
                 setShowPersonaModal(false);
                 setHasFetchedInitial(true);
-                setTimeout(() => handleSubmit(), 100);
+                requestAutoFetch();
               }}
               onCancel={userProfile ? () => setShowPersonaModal(false) : undefined}
             />
@@ -526,6 +550,8 @@ export default function Home() {
             <SigapInputPanel
               userQuestion={userQuestion}
               setUserQuestion={setUserQuestion}
+              tripNotes={tripNotes}
+              setTripNotes={setTripNotes}
               locationName={locationName}
               setLocationName={setLocationName}
               lat={lat}
@@ -609,6 +635,9 @@ export default function Home() {
                 <div className="card">
                   <h3 className="card-title"><Clock /> Smart Timeline (Proyeksi Waktu)</h3>
                   <div className="timeline" style={{ marginTop: "20px" }}>
+                    {result.recommendation.timeline.length === 0 && (
+                      <div className="timeline-detail">Proyeksi waktu tidak tersedia.</div>
+                    )}
                     {result.recommendation.timeline.map((item, i) => (
                       <div key={i} className="timeline-item">
                         <div className="timeline-time">{item.time}</div>

@@ -238,7 +238,8 @@ const DOC_CONTENT: Record<string, DocContent> = {
           yang beda dari pejalan kaki atau orang yang sensitif polusi.
         </p>
         <DocCallout title="Soal penyimpanan">
-          Data persona disimpan di localStorage browser. Nggak perlu bikin akun,
+          Data persona disimpan di localStorage browser, lalu dikirim ke server SIGAP
+          dan Google Gemini setiap kali minta rekomendasi. Nggak perlu bikin akun,
           dan kamu bisa ubah kapan saja lewat tombol &quot;Ubah Profil&quot;.
         </DocCallout>
       </>
@@ -448,7 +449,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
             {
               term: "Persona",
               description:
-                "Disimpan di localStorage browser untuk demo. User dapat mengubahnya lewat tombol Ubah Profil.",
+                "Disimpan di localStorage browser untuk demo, dan dikirim ke server SIGAP serta Google Gemini API (termasuk catatan kesehatan) setiap kali meminta rekomendasi. User dapat mengubahnya lewat tombol Ubah Profil.",
             },
             {
               term: "Gemini API Key",
@@ -490,7 +491,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
         <DocCodeBlock>POST /api/recommendation</DocCodeBlock>
         <DefinitionList
           items={[
-            { term: "Input", description: "locationName, adm4Code, destination, activity, transportMode, plannedTime, userQuestion, profile." },
+            { term: "Input", description: "locationName, lat, lng, destination, activity, transportMode, plannedTime, userQuestion, tripNotes, profile." },
             { term: "Output", description: "environmentalContext, recommendation, dan generatedBy." },
             { term: "Catatan", description: "Endpoint ini server-side sehingga aman untuk memanggil Gemini dengan API key." },
           ]}
@@ -505,14 +506,16 @@ const DOC_CONTENT: Record<string, DocContent> = {
       <>
         <p>
           Sumber cuaca utama karena datanya spesifik per desa/kelurahan di Indonesia.
-          SIGAP pakai kode ADM4 untuk query prakiraan.
+          SIGAP memilih kode ADM4 desa/kelurahan yang titik tengahnya paling dekat
+          dengan koordinat lokasi (data wilayah_boundaries, lisensi MIT). Kalau lebih
+          dari 50 km dari desa mana pun, cuaca ditampilkan &quot;tidak tersedia&quot;.
         </p>
         <DocCodeBlock>
           GET https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=&#123;kode_wilayah&#125;
         </DocCodeBlock>
         <DefinitionList
           items={[
-            { term: "Status", description: "Terintegrasi dengan cache dan fallback." },
+            { term: "Status", description: "Terintegrasi dengan cache. Kalau BMKG gagal dipanggil, cuaca ditampilkan tidak tersedia." },
             { term: "Rate limit referensi", description: "60 request per menit per IP sesuai dokumentasi BMKG." },
             { term: "Dipakai untuk", description: "Weather summary dan timeline cuaca awal." },
           ]}

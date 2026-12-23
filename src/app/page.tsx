@@ -106,6 +106,9 @@ const RISK_STYLE: Record<
   high_risk: { label: "Risiko Tinggi", badgeClass: "risk", icon: ShieldAlert },
 };
 
+/* Longest the first recommendation waits for GPS before using the default location. */
+const GEO_WAIT_MS = 10_000;
+
 function getNowForInput() {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -126,6 +129,8 @@ export default function Home() {
   const [tripNotes, setTripNotes] = useState("");
   const [userProfile, setUserProfile] = useState<import("@/lib/types").UserProfile | null>(null);
   const [geoDetected, setGeoDetected] = useState(false);
+  const [geoTimedOut, setGeoTimedOut] = useState(false);
+  const [autoFetchPending, setAutoFetchPending] = useState(false);
 
   /* Results & UI state */
   const [result, setResult] = useState<RecommendationResponse | null>(null);
@@ -210,18 +215,37 @@ export default function Home() {
 
       if (!hasFetchedInitial && savedPersona) {
         setHasFetchedInitial(true);
-        setTimeout(() => handleSubmit(), 100);
+        requestAutoFetch();
       } else if (!hasFetchedInitial && !savedPersona) {
         setTimeout(() => setShowPersonaModal(true), 500);
       }
     };
 
     initializeApp();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFetchedInitial]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setGeoTimedOut(true), GEO_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Submitting from here, not from where it was requested, means handleSubmit
+  // sees the coordinates that GPS delivered.
+  useEffect(() => {
+    if (!autoFetchPending || !(geoDetected || geoTimedOut)) return;
+    const timer = setTimeout(() => handleSubmit(), 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoFetchPending, geoDetected, geoTimedOut]);
+
+  function requestAutoFetch() {
+    setIsLoading(true);
+    setAutoFetchPending(true);
+  }
 
   async function handleSubmit(e?: FormEvent) {
     e?.preventDefault();
+    setAutoFetchPending(false);
     setIsLoading(true);
     setError(null);
     setResult(null); // Clear old result so hero card enters loading state immediately
@@ -280,7 +304,7 @@ export default function Home() {
                 setUserProfile(profile);
                 setShowPersonaModal(false);
                 setHasFetchedInitial(true);
-                setTimeout(() => handleSubmit(), 100);
+                requestAutoFetch();
               }}
               onCancel={userProfile ? () => setShowPersonaModal(false) : undefined}
             />

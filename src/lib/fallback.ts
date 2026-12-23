@@ -92,6 +92,15 @@ export function createFallbackRecommendation(
     },
   ];
 
+  // Name only the sources that really are missing from this response.
+  const unavailable = [
+    { label: "AQI", source: context.aqi.source },
+    { label: "lalu lintas", source: context.traffic.source },
+    { label: "banjir", source: context.flood.source },
+  ]
+    .filter((item) => item.source === "Fallback")
+    .map((item) => item.label);
+
   return {
     riskLevel,
     statusLabel: upcomingRain ? "Caution" : "Nyaman",
@@ -124,7 +133,9 @@ export function createFallbackRecommendation(
     })),
     dataNotes: [
       `Sumber cuaca: ${context.weather.source}`,
-      "AQI, lalu lintas, dan banjir masih memakai fallback sampai kredensial GCP/API tersedia.",
+      ...(unavailable.length > 0
+        ? [`Data ${unavailable.join(", ")} tidak tersedia, memakai nilai fallback.`]
+        : []),
     ],
     activityComparison,
   };

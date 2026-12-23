@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback, useId } from "react";
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
 import { MapPin, X } from "lucide-react";
 
@@ -40,6 +40,7 @@ export default function PlaceAutocomplete({
   const [isOpen, setIsOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
 
   // Load the places library (triggers loading the Maps JS places module)
   const placesLib = useMapsLibrary("places");
@@ -47,23 +48,29 @@ export default function PlaceAutocomplete({
   // Debounce: only fire after 350ms of no typing
   const debouncedInput = useDebounce(inputValue, 350);
 
-  // Sync external value changes (e.g. GPS auto-fill)
-  useEffect(() => {
+  // Sync external value changes (e.g. GPS auto-fill) during render
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setInputValue(value);
-  }, [value]);
+  }
+
+  const canSearch = !!placesLib && debouncedInput.trim().length >= 2;
+
+  // Drop stale suggestions as soon as the input can no longer be searched
+  if (!canSearch && (suggestions.length > 0 || isOpen)) {
+    setSuggestions([]);
+    setIsOpen(false);
+  }
 
   // Fetch suggestions from Places API (New) — fires only when debounced value changes
   useEffect(() => {
-    if (!placesLib || !debouncedInput || debouncedInput.trim().length < 2) {
-      setSuggestions([]);
-      setIsOpen(false);
-      return;
-    }
+    if (!canSearch) return;
 
     let cancelled = false;
-    setIsFetching(true);
 
     (async () => {
+      setIsFetching(true);
       try {
         // Places API (New) — AutocompleteSuggestion with no field masking needed at this step
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -102,7 +109,7 @@ export default function PlaceAutocomplete({
     })();
 
     return () => { cancelled = true; };
-  }, [placesLib, debouncedInput]);
+  }, [canSearch, debouncedInput]);
 
   // Close on outside click
   useEffect(() => {
@@ -170,8 +177,10 @@ export default function PlaceAutocomplete({
         placeholder={placeholder}
         className="form-input"
         autoComplete="off"
+        role="combobox"
         aria-autocomplete="list"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
       />
 
       {/* Clear button */}
@@ -189,7 +198,7 @@ export default function PlaceAutocomplete({
 
       {/* Custom dropdown — replaces pac-container */}
       {isOpen && suggestions.length > 0 && (
-        <div className="pac-new-dropdown" role="listbox">
+        <div id={listboxId} className="pac-new-dropdown" role="listbox">
           {suggestions.map((s: Suggestion, i: number) => {
             const p = s.placePrediction;
             const main: string = p?.mainText?.text ?? "";
@@ -199,6 +208,7 @@ export default function PlaceAutocomplete({
                 key={i}
                 type="button"
                 role="option"
+              aria-selected={false}
                 className="pac-new-item"
                 onMouseDown={() => handleSelect(s)}
               >

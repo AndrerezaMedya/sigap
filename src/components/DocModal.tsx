@@ -209,19 +209,19 @@ const DOC_CONTENT: Record<string, DocContent> = {
           <li>Buka SIGAP, isi personalisasi singkat. Gemini langsung pakai info ini buat menyesuaikan rekomendasi.</li>
           <li>Panel utama di atas langsung tampilkan keputusan, risk badge, kondisi cuaca, dan jendela waktu terbaik.</li>
           <li>
-            Tab "Tanya SIGAP" buat pertanyaan bebas.
-            Ketik seperti "Aman jogging sore ini?", tekan Enter.
+            Tab &quot;Tanya SIGAP&quot; buat pertanyaan bebas.
+            Ketik seperti &quot;Aman jogging sore ini?&quot;, tekan Enter.
             Quick prompt bisa diklik buat isi field, tapi belum otomatis submit.
           </li>
           <li>
-            Tab "Rencanakan Perjalanan" buat rute spesifik.
-            Isi tujuan, pilih moda dan waktu, lalu klik "Analisis Rute".
+            Tab &quot;Rencanakan Perjalanan&quot; buat rute spesifik.
+            Isi tujuan, pilih moda dan waktu, lalu klik &quot;Analisis Rute&quot;.
           </li>
           <li>Hasil muncul di panel atas, Smart Timeline, dan peta rute. Kalau rute tersedia, polyline diwarnai sesuai kepadatan lalu lintas.</li>
         </ol>
         <DocCallout title="Bedanya apa?">
-          "Tanya SIGAP" kirim pertanyaan bebas + data lingkungan.
-          "Rencanakan Perjalanan" tambahin blok konteks perjalanan
+          &quot;Tanya SIGAP&quot; kirim pertanyaan bebas + data lingkungan.
+          &quot;Rencanakan Perjalanan&quot; tambahin blok konteks perjalanan
           (asal, tujuan, moda, waktu) supaya rekomendasi Gemini spesifik ke rute itu.
         </DocCallout>
       </>
@@ -239,7 +239,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
         </p>
         <DocCallout title="Soal penyimpanan">
           Data persona disimpan di localStorage browser. Nggak perlu bikin akun,
-          dan kamu bisa ubah kapan saja lewat tombol "Ubah Profil".
+          dan kamu bisa ubah kapan saja lewat tombol &quot;Ubah Profil&quot;.
         </DocCallout>
       </>
     ),
@@ -391,10 +391,10 @@ const DOC_CONTENT: Record<string, DocContent> = {
           Nggak ada hasil AI yang bocor jadi teks bebas di layar.
         </p>
         <DocCallout title="Beda prompt per tab">
-          "Tanya SIGAP": Gemini terima data lingkungan + pertanyaan user,
+          &quot;Tanya SIGAP&quot;: Gemini terima data lingkungan + pertanyaan user,
           lalu bikin rekomendasi berdasarkan kondisi saat itu.
           <br /><br />
-          "Rencanakan Perjalanan": ditambah blok konteks perjalanan
+          &quot;Rencanakan Perjalanan&quot;: ditambah blok konteks perjalanan
           (asal, tujuan, moda, waktu berangkat) supaya rekomendasi
           spesifik ke rute, bukan cuma kondisi cuaca umum.
         </DocCallout>
@@ -412,8 +412,8 @@ const DOC_CONTENT: Record<string, DocContent> = {
           Yang penting: fallback bukan data live, dan nggak boleh diklaim begitu.
         </p>
         <DocCallout title="Jangan klaim data palsu">
-          Kalau data dari fallback, tampilkan sebagai "konteks demo"
-          atau "data belum tersedia". Jangan bilang ini kondisi real-time.
+          Kalau data dari fallback, tampilkan sebagai &quot;konteks demo&quot;
+          atau &quot;data belum tersedia&quot;. Jangan bilang ini kondisi real-time.
         </DocCallout>
       </>
     ),

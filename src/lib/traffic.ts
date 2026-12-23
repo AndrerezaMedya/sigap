@@ -93,11 +93,8 @@ export async function getTrafficConditions(
 
   // We need origin coordinates and destination to do a route calculation
   if (typeof lat !== "number" || typeof lng !== "number" || !destination) {
-    console.log("🚦 Traffic: Missing inputs", { lat, lng, destination });
     return fallback;
   }
-
-  console.log(`🚦 Traffic: Requesting route for ${areaLabel} -> ${destination} (${mode})`);
 
   const apiKey = process.env.GCP_API_KEY;
   if (!apiKey) {
@@ -156,12 +153,6 @@ export async function getTrafficConditions(
       console.warn("🚦 Traffic: Google returned 0 routes for this path.");
       return fallback;
     }
-
-    console.log("🚦 Traffic: Route found!", {
-      distance: route.distanceMeters,
-      duration: route.duration,
-      hasPolyline: !!route.polyline?.encodedPolyline
-    });
 
     const durationMin = parseDurationToMinutes(route.duration);
     const staticDurationMin = parseDurationToMinutes(route.staticDuration) ?? durationMin;

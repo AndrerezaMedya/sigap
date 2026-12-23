@@ -3,7 +3,6 @@ import type {
   EnvironmentalContext,
   RiskLevel,
   SourceMeta,
-  UserContext,
   WeatherContext,
 } from "@/lib/types";
 
@@ -43,65 +42,6 @@ export function createFallbackWeather(locationLabel: string): WeatherContext {
       visibilityText: "Baik",
     })),
     sourceMeta,
-  };
-}
-
-export function createFallbackEnvironmentalContext(
-  userContext: UserContext,
-): EnvironmentalContext {
-  const areaLabel = userContext.locationName;
-  const sourceMeta = createSourceMeta(areaLabel);
-
-  return {
-    location: {
-      label: userContext.locationName,
-      adm4Code: userContext.adm4Code,
-    },
-    timestamp: new Date().toISOString(),
-    plannedTime: userContext.plannedTime,
-    weather: createFallbackWeather(userContext.locationName),
-    microclimate: {
-      source: "Fallback",
-      summary: "Data cuaca mikroklimat (VisualCrossing) tidak tersedia dalam mode demo.",
-      uvIndex: null,
-      sourceMeta,
-    },
-    aqi: {
-      source: "Fallback",
-      level: "Sedang",
-      summary:
-        "AQI belum terhubung ke Google Air Quality API; gunakan sebagai konteks demo.",
-      aqi: null,
-      pm25: null,
-      sourceMeta,
-    },
-    traffic: {
-      source: "Fallback",
-      summary:
-        "Estimasi mobilitas demo: kepadatan cenderung meningkat pada jam berangkat/pulang.",
-      travelTimeMin: null,
-      trafficDelayMin: null,
-      congestionPercent: null,
-      congestionLevel: "unknown",
-      sourceMeta,
-    },
-    wind: {
-      source: "Fallback",
-      summary:
-        "Kondisi angin dan visibilitas Stormglass belum tersedia; gunakan sebagai konteks awal.",
-      windSpeedMs: null,
-      visibilityKm: null,
-      sourceMeta,
-    },
-    flood: {
-      source: "Fallback",
-      summary:
-        "Belum ada peringatan banjir aktif dalam data demo; integrasi PetaBencana disiapkan untuk tahap lanjut.",
-      recentReportCount: null,
-      sourceMeta,
-    },
-    activityIntent: userContext.activity,
-    transportMode: userContext.transportMode,
   };
 }
 

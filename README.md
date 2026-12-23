@@ -1,116 +1,133 @@
 # SIGAP
 
-**Smart Intelligent Guide for Activity Planning** — an AI-powered city decision engine for #JuaraVibeCoding.
+**Smart Intelligent Guide for Activity Planning**: a web app that combines map, weather, air quality, traffic and flood data for a location, and uses Gemini to turn it into one decision: is it a good idea to go out, and when?
 
-SIGAP helps urban residents decide whether an activity is safe, when to depart, and what environmental risks matter — synthesising weather, air quality, traffic, flood, and route data into a single clear recommendation powered by Gemini.
+Built for the #JuaraVibeCoding national hackathon (May 2026). The user interface is in Indonesian.
 
-🔗 **Live demo**: https://sigap-web-o4ofqm2urq-et.a.run.app/
+## The problem
 
----
+To answer "should I leave now or wait?", people in Indonesian cities check a weather app, a maps app, an air quality index and flood reports separately, then weigh them by hand. SIGAP collects those signals in parallel and returns a single recommendation with its reasons.
 
-## Why It Matters
+## What it does
 
-### Problem
+- **Short onboarding:** occupation, age group, main transport and optional health notes, used to personalise the advice.
+- **Ask mode ("Tanya SIGAP"):** a free-form question about going out, answered using live conditions at your location.
+- **Trip mode ("Rencanakan Perjalanan"):** origin and destination with Places Autocomplete, transport mode (motorcycle, car, walking, cycling, public transport) and departure time.
+- **Decision panel:** risk level, suggested action, reasoning, confidence, best time window and a short timeline.
+- **Route map:** the route drawn from the Routes API polyline, coloured by traffic speed where the API provides it, with travel time and delay.
+- **Activity comparison:** a 0–100 comfort and safety score for seven activities.
+- **Ground Truth sheet:** the source values behind the answer (BMKG, Visual Crossing, Google Air Quality, PetaBencana).
 
-People need to open multiple apps — weather, maps, air quality, flood alerts — just to answer a simple daily question: _"Should I leave now or wait?"_
+## Screenshots
 
-### Solution
+<!-- Put images in docs/screenshots/ and uncomment the lines below.
+![Decision panel](docs/screenshots/decision.png)
+![Route map with traffic](docs/screenshots/route-map.png)
+![Ground Truth sheet](docs/screenshots/ground-truth.png)
+-->
 
-SIGAP fuses all environmental signals and answers in one place:
+_Screenshots coming soon._
 
-- **Status** — safe / comfortable / caution / less recommended / high risk
-- **Action** — depart now / delay / prepare an alternative / avoid
-- **Reasoning** — concise explanation grounded in real-time data
-- **Timeline** — time-based guidance for the next decision window
-- **Trip Analysis** — route risk, estimated duration, and traffic-aware advice for a planned journey
+## Architecture
 
-### Uniqueness
+A single Next.js App Router application: one page and one API route (`POST /api/recommendation`).
 
-SIGAP is not a weather dashboard or a generic chatbot. It uses Gemini as a **contextual environmental reasoning engine**, with a decision-first UI designed around urban activity planning.
+```mermaid
+flowchart LR
+  subgraph Browser
+    GPS[Browser geolocation] --> UI[React UI]
+    Places[Places Autocomplete] --> UI
+    Map[Google map and route polyline]
+  end
 
----
+  UI -->|location, destination, mode, time, profile| API[/api/recommendation/]
 
-## Tech Stack
+  subgraph Server
+    API --> Ctx[Context builder<br/>parallel fetch, per-source fallback]
+    Ctx --> BMKG[BMKG forecast]
+    Ctx --> VC[Visual Crossing]
+    Ctx --> AQ[Google Air Quality]
+    Ctx --> RT[Google Routes]
+    Ctx --> SG[Stormglass]
+    Ctx --> PB[PetaBencana]
+    Ctx --> Gemini[Gemini<br/>structured JSON output]
+    Gemini --> Check[Validation and fallback]
+  end
 
-| Layer            | Technology                                         |
-| ---------------- | -------------------------------------------------- |
-| Framework        | Next.js 15 + TypeScript                            |
-| AI               | Gemini 3.1 Flash Lite (Google AI Studio)           |
-| Maps             | Google Maps Platform — Maps JS, Places, Routes API |
-| Environmental    | Google Air Quality API, BMKG public weather API    |
-| Flood            | PetaBencana public reports API                     |
-| Weather (backup) | Visual Crossing Weather API                        |
-| Deployment       | Docker → Google Cloud Run (asia-southeast2)        |
+  Check --> UI
+  UI --> Map
+```
 
----
+### From map data to Gemini
 
-## Local Setup
+1. The browser gets coordinates from GPS or Places Autocomplete. Reverse geocoding of the GPS position uses OpenStreetMap Nominatim.
+2. The server queries all providers concurrently with `Promise.allSettled`, so one failing source does not block the others. Responses are cached in memory for 5 minutes.
+3. Geospatial processing before the model sees anything:
+   - flood reports are queried by province (bounding-box lookup), then filtered to a 15 km radius with the haversine formula;
+   - Routes API speed intervals are reduced to a congestion percentage and level;
+   - the encoded polyline and per-segment intervals are removed from the prompt (they are only used to draw the map), which saves tokens.
+4. Gemini receives the structured context, user profile and trip details, and must answer in a fixed JSON shape. The server validates every field and falls back to a rule-based recommendation if the call fails.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| AI | Gemini API (`gemini-3.1-flash-lite` by default) |
+| Maps | Google Maps JavaScript API, Places API (New), Routes API, `@vis.gl/react-google-maps` |
+| Environmental data | BMKG, Google Air Quality API, PetaBencana, Visual Crossing, Stormglass |
+| UI | Framer Motion, Radix Tabs, Lucide, tsParticles |
+| Deployment | Docker, Cloud Build, Google Cloud Run |
+
+## Running locally
+
+Requires Node.js 20.9 or newer (the Docker image uses Node 22).
 
 ```bash
 npm install
-cp .env.example .env.local
-# Fill in the required keys (see below)
+cp .env.example .env.local   # then fill in your keys
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open <http://localhost:3000>.
 
----
+Other scripts: `npm run lint`, `npm run typecheck`, `npm run build`.
 
-## Environment Variables
+## Environment variables
 
-```bash
-# Required
-GEMINI_API_KEY=your_google_ai_studio_api_key
-GCP_API_KEY=your_google_cloud_server_key          # Air Quality, Routes API (server-side)
-NEXT_PUBLIC_MAPS_API_KEY=your_maps_js_key         # Maps JS + Places (client-side)
+| Variable | Needed for | Without it |
+| --- | --- | --- |
+| `NEXT_PUBLIC_GCP_API_KEY` | Map and Places Autocomplete (browser) | Map and suggestions do not load |
+| `GEMINI_API_KEY` | AI recommendation (server) | Rule-based fallback |
+| `GCP_API_KEY` | Routes and Air Quality APIs (server) | Placeholder traffic and air quality |
+| `GEMINI_MODEL` | Optional model override | `gemini-3.1-flash-lite` |
+| `VC_API_KEY` | Optional: hourly weather and UV index | Placeholder |
+| `STORMGLASS_API_KEY` | Optional: wind and visibility | Placeholder |
 
-# Optional
-GEMINI_MODEL=gemini-2.5-flash                     # defaults to gemini-2.5-flash
-VC_API_KEY=your_visualcrossing_key                # fallback weather source
-```
+BMKG and PetaBencana need no key.
 
-If a key or external provider is unavailable, SIGAP uses structured fallback data so the demo remains usable.
+`NEXT_PUBLIC_GCP_API_KEY` is compiled into the JavaScript sent to the browser, so anyone can read it. Restrict it in Google Cloud Console by HTTP referrer and to the Maps JavaScript and Places APIs, and use a different key for `GCP_API_KEY`.
 
----
-
-## Cloud Run Deployment
-
-Build and push via Cloud Build:
+## Deploying to Cloud Run
 
 ```bash
-gcloud builds submit --config cloudbuild.yaml
+gcloud builds submit --config cloudbuild.yaml \
+  --substitutions=_NEXT_PUBLIC_GCP_API_KEY=your_browser_key
 ```
 
-Or manually:
+Set the server-side variables on the Cloud Run service, preferably from Secret Manager:
 
 ```bash
-gcloud builds submit --tag gcr.io/PROJECT_ID/sigap
-gcloud run deploy sigap \
-  --image gcr.io/PROJECT_ID/sigap \
-  --platform managed \
-  --region asia-southeast2 \
-  --allow-unauthenticated \
-  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest,GCP_API_KEY=GCP_API_KEY:latest
+gcloud run services update sigap-web --region asia-southeast2 \
+  --update-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest,GCP_API_KEY=GCP_API_KEY:latest
 ```
 
----
+## Known limitations
 
-## Demo Flow
-
-1. Open the live URL — allow browser location access for GPS auto-fill.
-2. **Tab "Tanya SIGAP"** — type a free-form question (e.g., _"Aman gak keluar sekarang?"_) and get an instant AI recommendation based on your current location.
-3. **Tab "Rencanakan Perjalanan"** — set origin, destination, transport mode, and planned time, then get a route-aware risk assessment.
-4. Explore the **Smart Decision Panel**: decision badge → action guidance → reasoning → timeline.
-5. Open **Ground Truth** (bottom-right) to inspect the raw data sources: BMKG, Air Quality, PetaBencana, Visual Crossing.
-6. Scroll down to see the **Route Map**, **Activity Comparison Chart**, and **Smart Timeline**.
-
----
-
-## #JuaraVibeCoding Compliance
-
-- ✅ **Gemini API** — core reasoning engine (AI Studio key)
-- ✅ **Google Cloud Run** — production deployment target
-- ✅ **Google Maps Platform** — Maps JS, Places Autocomplete, Routes API
-- ✅ **Google Air Quality API** — real-time AQI and PM2.5
-- ✅ **Indonesian public data relevance** — BMKG weather, PetaBencana flood reports
+- The BMKG forecast is fixed to one area in Bandung (`adm4` code `32.73.14.1002`); it does not yet follow the user's location.
+- Traffic reflects current conditions, not the chosen departure time.
+- The optional notes field in trip mode is not sent to the model.
+- The recommendation endpoint has no authentication or rate limiting.
+- The profile, including health notes, is stored in the browser and sent with each request to the server and on to the Gemini API.
+- External providers can refuse requests; the app then shows fallback values.
+- There are no automated tests.

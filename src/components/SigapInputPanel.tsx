@@ -6,12 +6,12 @@ import { motion, AnimatePresence, useMotionValue, useMotionTemplate } from "fram
 import PlaceAutocomplete from "@/components/PlaceAutocomplete";
 import DateTimePicker from "@/components/DateTimePicker";
 import {
-  Send, MapPin, Car, Bike, PersonStanding, TentTree, Users,
-  Navigation, Clock, StickyNote, Footprints, ChevronDown,
+  Send, MapPin, Car, Bike, PersonStanding,
+  Navigation, StickyNote, ChevronDown,
   MessageCircle, Map
 } from "lucide-react";
 import { TRANSPORT_OPTIONS } from "@/lib/options";
-import type { ActivityType, TransportMode } from "@/lib/types";
+import type { TransportMode } from "@/lib/types";
 
 /* ── Transport icon mapping ── */
 const TRANSPORT_ICONS: Record<TransportMode, React.ElementType> = {
@@ -22,18 +22,10 @@ const TRANSPORT_ICONS: Record<TransportMode, React.ElementType> = {
   public_transport: Navigation,
 };
 
-function getNowForInput() {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return now.toISOString().slice(0, 16);
-}
-
 interface SigapInputPanelProps {
   // "Ask" tab
   userQuestion: string;
   setUserQuestion: (v: string) => void;
-  activity: ActivityType;
-  setActivity: (v: ActivityType) => void;
 
   // "Plan" tab
   locationName: string;
@@ -65,7 +57,6 @@ const QUICK_PROMPTS = [
 
 export default function SigapInputPanel({
   userQuestion, setUserQuestion,
-  activity, setActivity,
   locationName, setLocationName,
   lat, setLat, lng, setLng,
   destination, setDestination,

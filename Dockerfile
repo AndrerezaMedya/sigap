@@ -6,10 +6,11 @@ RUN npm ci
 FROM node:22-alpine AS builder
 WORKDIR /app
 ARG NEXT_PUBLIC_GCP_API_KEY
-# This key is intentionally embedded in the client bundle (Maps JavaScript API only).
-# It is restricted by: API = Maps JS API only, HTTP Referrers = *.a.run.app + localhost.
-# The server-side key (GCP_API_KEY) is kept separately in Secret Manager.
-ENV NEXT_PUBLIC_GCP_API_KEY=${NEXT_PUBLIC_GCP_API_KEY:-AIzaSyAzevOFdDHHCBMxY1JIP_BA_Au8OkF8dIA}
+# Inlined into the client bundle at build time, so it is visible to anyone using the app.
+# Pass it with --build-arg and restrict it in Google Cloud Console
+# (Maps JavaScript + Places APIs only, HTTP referrer allowlist).
+# Server-side keys are runtime env vars and are never baked into the image.
+ENV NEXT_PUBLIC_GCP_API_KEY=${NEXT_PUBLIC_GCP_API_KEY}
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

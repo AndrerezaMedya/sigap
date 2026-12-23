@@ -27,7 +27,12 @@ const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models
  */
 function serializeContextForGemini(context: EnvironmentalContext): unknown {
   const { traffic, weather, ...rest } = context;
-  const { encodedPolyline: _ep, speedReadingIntervals: _sri, ...trafficForGemini } = traffic;
+  // JSON.stringify drops undefined values, so these never reach the prompt.
+  const trafficForGemini = {
+    ...traffic,
+    encodedPolyline: undefined,
+    speedReadingIntervals: undefined,
+  };
   const forecastTrimmed = weather.forecast.slice(0, 6);
   return {
     ...rest,

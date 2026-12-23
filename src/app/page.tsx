@@ -15,7 +15,6 @@ import GroundTruthSheet from "@/components/GroundTruthSheet";
 import SigapInputPanel from "@/components/SigapInputPanel";
 import AIThinkingLoader from "@/components/AIThinkingLoader";
 import { APIProvider } from "@vis.gl/react-google-maps";
-import { useStreamingText } from "@/lib/hooks/useStreamingText";
 import { useCountUp } from "@/lib/hooks/useCountUp";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import {
@@ -120,7 +119,7 @@ export default function Home() {
   const [lat, setLat] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lat);
   const [lng, setLng] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lng);
   const [destination, setDestination] = useState("");
-  const [activity, setActivity] = useState<ActivityType>("commute");
+  const [activity] = useState<ActivityType>("commute");
   const [transportMode, setTransportMode] = useState<TransportMode>("motorcycle");
   const [plannedTime, setPlannedTime] = useState(getNowForInput);
   const [userQuestion, setUserQuestion] = useState("");
@@ -155,18 +154,10 @@ export default function Home() {
   const risk = result ? RISK_STYLE[result.recommendation.riskLevel] : RISK_STYLE.comfortable;
   const RiskIcon = risk.icon;
 
-  /* ── AI-native streaming reveal ──
-     When a new recommendation arrives, headline + body stream in token-by-token.
-     Reasoning items cascade with a slight stagger (handled below via Framer).
-     prefersReducedMotion short-circuits the typewriter to instant text.
-  */
+  // Reasoning items cascade with a slight stagger unless reduced motion is preferred.
   const reducedMotion = useReducedMotion();
-  const headlineSource = result?.recommendation.headline ?? "Kondisi kota terpantau stabil untuk aktivitas luar ruang.";
-  const recommendationSource = result?.recommendation.recommendation ?? "Direkomendasikan untuk berangkat sesuai jadwal Anda.";
-  const headlineStream = headlineSource;
-  const recommendationStream = recommendationSource;
-  const headlineDone = true;
-  const recommendationDone = true;
+  const headline = result?.recommendation.headline ?? "Kondisi kota terpantau stabil untuk aktivitas luar ruang.";
+  const recommendationText = result?.recommendation.recommendation ?? "Direkomendasikan untuk berangkat sesuai jadwal Anda.";
 
   const targetConfidence = Math.round((result?.recommendation.confidence ?? 0) * 100);
   const animatedConfidence = useCountUp(targetConfidence, { instant: reducedMotion });
@@ -200,13 +191,13 @@ export default function Home() {
               setLocationName(cityName);
               setGeoDetected(true);
             } catch (error) {
-              console.log("Geolocation reverse geocoding failed, using default", error);
+              console.warn("Geolocation reverse geocoding failed, using default", error);
               setLocationName("Lokasi Anda");
               setGeoDetected(true);
             }
           },
           (error) => {
-            console.log("Geolocation permission denied or unavailable", error);
+            console.warn("Geolocation permission denied or unavailable", error);
             setLocationName("Lokasi Tidak Diketahui");
             setGeoDetected(true);
           }
@@ -274,11 +265,6 @@ export default function Home() {
     }
   }
 
-  // Destination setter with optional coords (for plan tab)
-  function handleSetDestination(val: string, _dLat?: number, _dLng?: number) {
-    setDestination(val);
-  }
-
   return (
     <APIProvider apiKey={process.env.NEXT_PUBLIC_GCP_API_KEY || "dummy_key_waiting_for_billing"}>
       <div className="app">
@@ -302,12 +288,6 @@ export default function Home() {
         <AnimatePresence>
           {showDocModal && <DocModal onClose={() => setShowDocModal(false)} />}
         </AnimatePresence>
-        <GroundTruthSheet
-          isOpen={showGroundTruth}
-          onClose={() => setShowGroundTruth(false)}
-          context={result?.environmentalContext ?? null}
-        />
-
         <header className="header">
           <div className="logo">
             <Navigation className="text-blue-600" />
@@ -485,7 +465,7 @@ export default function Home() {
                   {isLoading && !result ? (
                     <>Menganalisis kondisi kota<span className="streaming-caret" /></>
                   ) : (
-                    headlineStream
+                    headline
                   )}
                 </motion.h1>
 
@@ -501,7 +481,7 @@ export default function Home() {
                   {isLoading && !result ? (
                     "Mengumpulkan data cuaca dan lalu lintas..."
                   ) : (
-                    recommendationStream
+                    recommendationText
                   )}
                 </motion.p>
 
@@ -546,8 +526,6 @@ export default function Home() {
             <SigapInputPanel
               userQuestion={userQuestion}
               setUserQuestion={setUserQuestion}
-              activity={activity}
-              setActivity={setActivity}
               locationName={locationName}
               setLocationName={setLocationName}
               lat={lat}
@@ -555,7 +533,7 @@ export default function Home() {
               lng={lng}
               setLng={setLng}
               destination={destination}
-              setDestination={handleSetDestination}
+              setDestination={setDestination}
               transportMode={transportMode}
               setTransportMode={setTransportMode}
               plannedTime={plannedTime}

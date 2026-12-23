@@ -203,7 +203,7 @@ export default function GroundTruthSheet({
         freshness: getFreshnessState(context.weather.source, context.weather.sourceMeta),
         attribution:
           context.weather.source === "Unavailable"
-            ? "BMKG · tidak tersedia di luar area Bandung"
+            ? "BMKG · tidak tersedia untuk lokasi ini"
             : buildAttribution("BMKG", context.weather.sourceMeta),
         metrics: [
           { value: formatNumber(weatherNow?.temperatureCelsius, "°C"), label: "Suhu" },

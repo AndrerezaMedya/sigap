@@ -118,7 +118,6 @@ function getNowForInput() {
 export default function Home() {
   /* Form state */
   const [locationName, setLocationName] = useState("");
-  const [adm4Code] = useState(DEFAULT_DEMO_LOCATION.adm4Code);
   const [lat, setLat] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lat);
   const [lng, setLng] = useState<number | undefined>(DEFAULT_DEMO_LOCATION.lng);
   const [destination, setDestination] = useState("");
@@ -260,7 +259,6 @@ export default function Home() {
       locationName,
       lat,
       lng,
-      adm4Code,
       destination: activeTab === "plan" ? (destination || undefined) : undefined,
       activity: activeTab === "plan" ? activity : undefined,
       transportMode: activeTab === "plan" ? transportMode : undefined,

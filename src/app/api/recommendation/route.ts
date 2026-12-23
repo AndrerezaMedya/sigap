@@ -52,10 +52,6 @@ function normalizeUserContext(value: unknown): UserContext {
         : DEFAULT_DEMO_LOCATION.label,
     lat: typeof raw.lat === "number" ? raw.lat : DEFAULT_DEMO_LOCATION.lat,
     lng: typeof raw.lng === "number" ? raw.lng : DEFAULT_DEMO_LOCATION.lng,
-    adm4Code:
-      typeof raw.adm4Code === "string" && raw.adm4Code.trim() !== ""
-        ? raw.adm4Code.trim()
-        : DEFAULT_DEMO_LOCATION.adm4Code,
     destination:
       typeof raw.destination === "string" && raw.destination.trim() !== ""
         ? raw.destination.trim()

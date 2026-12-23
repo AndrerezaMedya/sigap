@@ -1,6 +1,4 @@
 import { createFallbackWeather } from "@/lib/fallback";
-import { haversineKm } from "@/lib/geo";
-import { BMKG_COVERAGE_RADIUS_KM, DEFAULT_DEMO_LOCATION } from "@/lib/options";
 import type { WeatherContext, WeatherPoint } from "@/lib/types";
 
 const BMKG_FORECAST_URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca";
@@ -103,23 +101,11 @@ function normalizeBmkgResponse(
   };
 }
 
-export function isWithinBmkgCoverage(
-  lat: number | undefined,
-  lng: number | undefined,
-): boolean {
-  if (typeof lat !== "number" || typeof lng !== "number") {
-    return false;
-  }
-
-  const { lat: areaLat, lng: areaLng } = DEFAULT_DEMO_LOCATION;
-  return haversineKm(lat, lng, areaLat, areaLng) <= BMKG_COVERAGE_RADIUS_KM;
-}
-
 export function createUnavailableWeather(locationLabel: string): WeatherContext {
   return {
     source: "Unavailable",
     locationLabel,
-    summary: "Prakiraan cuaca tidak tersedia (di luar area Bandung).",
+    summary: "Prakiraan cuaca BMKG tidak tersedia untuk lokasi ini.",
     forecast: [],
     sourceMeta: {
       areaLabel: locationLabel,
@@ -130,13 +116,9 @@ export function createUnavailableWeather(locationLabel: string): WeatherContext 
 }
 
 export async function getBmkgWeather(
-  adm4Code: string | undefined,
+  adm4Code: string,
   fallbackLabel: string,
 ): Promise<WeatherContext> {
-  if (!adm4Code) {
-    return createFallbackWeather(fallbackLabel);
-  }
-
   const cacheKey = `bmkg_${adm4Code}`;
   const cached = globalCache.get(cacheKey) as WeatherContext | null;
   if (cached) {

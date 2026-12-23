@@ -491,7 +491,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
         <DocCodeBlock>POST /api/recommendation</DocCodeBlock>
         <DefinitionList
           items={[
-            { term: "Input", description: "locationName, adm4Code, destination, activity, transportMode, plannedTime, userQuestion, tripNotes, profile." },
+            { term: "Input", description: "locationName, lat, lng, destination, activity, transportMode, plannedTime, userQuestion, tripNotes, profile." },
             { term: "Output", description: "environmentalContext, recommendation, dan generatedBy." },
             { term: "Catatan", description: "Endpoint ini server-side sehingga aman untuk memanggil Gemini dengan API key." },
           ]}
@@ -506,9 +506,9 @@ const DOC_CONTENT: Record<string, DocContent> = {
       <>
         <p>
           Sumber cuaca utama karena datanya spesifik per desa/kelurahan di Indonesia.
-          SIGAP pakai kode ADM4 untuk query prakiraan. Versi ini baru memakai satu
-          kode di Bandung, jadi di luar radius sekitar 15 km cuaca ditampilkan
-          &quot;tidak tersedia&quot;.
+          SIGAP memilih kode ADM4 desa/kelurahan yang titik tengahnya paling dekat
+          dengan koordinat lokasi (data wilayah_boundaries, lisensi MIT). Kalau lebih
+          dari 50 km dari desa mana pun, cuaca ditampilkan &quot;tidak tersedia&quot;.
         </p>
         <DocCodeBlock>
           GET https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=&#123;kode_wilayah&#125;

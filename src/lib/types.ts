@@ -32,7 +32,6 @@ export type UserContext = {
   locationName: string;
   lat?: number;
   lng?: number;
-  adm4Code?: string;
   destination?: string;
   activity?: ActivityType;
   transportMode?: TransportMode;
@@ -61,7 +60,7 @@ export type WeatherPoint = {
 };
 
 export type WeatherContext = {
-  /** "Unavailable": outside the covered area, so there is no forecast at all */
+  /** "Unavailable": no BMKG forecast for this location */
   source: "BMKG" | "Fallback" | "Unavailable";
   locationLabel: string;
   analysisDate?: string;

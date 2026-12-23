@@ -266,7 +266,7 @@ Fokus UTAMA: Evaluasi apakah rute ini aman dan optimal pada waktu tersebut berda
   const noForecastBlock =
     context.weather.source === "Unavailable"
       ? `\n\nPRAKIRAAN CUACA TIDAK TERSEDIA:
-SIGAP hanya memiliki prakiraan BMKG untuk area sekitar Bandung, dan lokasi ini di luar area tersebut.
+Tidak ada prakiraan BMKG untuk lokasi ini.
 JANGAN mengarang suhu, hujan, atau kondisi cuaca. Sebut cuaca hanya bila ada di field microclimate atau wind yang source-nya bukan "Fallback"; jika tidak ada, nyatakan bahwa cuaca tidak diketahui.`
       : "";
 

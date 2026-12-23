@@ -63,6 +63,7 @@ flowchart LR
 1. The browser gets coordinates from GPS or Places Autocomplete. Reverse geocoding of the GPS position uses OpenStreetMap Nominatim.
 2. The server queries all providers concurrently with `Promise.allSettled`, so one failing source does not block the others. Responses are cached in memory for 5 minutes.
 3. Geospatial processing before the model sees anything:
+   - BMKG forecasts are keyed by village code (`adm4`), so the server picks the village whose centroid is nearest to the coordinates (haversine over 83,761 villages). More than 50 km from all of them, the forecast is marked unavailable;
    - flood reports are queried by province (bounding-box lookup), then filtered to a 15 km radius with the haversine formula;
    - Routes API speed intervals are reduced to a congestion percentage and level;
    - the encoded polyline and per-segment intervals are removed from the prompt (they are only used to draw the map), which saves tokens.
@@ -122,9 +123,14 @@ gcloud run services update sigap-web --region asia-southeast2 \
   --update-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest,GCP_API_KEY=GCP_API_KEY:latest
 ```
 
+## Data credits
+
+- Weather forecast: [BMKG](https://data.bmkg.go.id/prakiraan-cuaca/) (Badan Meteorologi, Klimatologi, dan Geofisika).
+- Village centroids: [cahyadsn/wilayah_boundaries](https://github.com/cahyadsn/wilayah_boundaries), MIT licence ([copy](src/data/LICENSE.wilayah_boundaries)).
+
 ## Known limitations
 
-- The BMKG forecast covers one area in Bandung (`adm4` code `32.73.14.1002`). Within 15 km of it that forecast is used; anywhere else the weather forecast is shown as unavailable.
+- The BMKG forecast area is chosen by nearest village centroid, not by village boundary, so near a boundary it can be the neighbouring village's forecast. Places just outside Indonesia, such as Singapore, get the forecast of the nearest Indonesian village.
 - Traffic reflects current conditions, not the chosen departure time.
 - The recommendation endpoint has no authentication or rate limiting.
 - The profile, including health notes, is stored in the browser and sent with each request to the server and on to the Gemini API.

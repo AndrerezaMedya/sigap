@@ -238,7 +238,7 @@ export default function Home() {
       lng,
       adm4Code,
       destination: activeTab === "plan" ? (destination || undefined) : undefined,
-      activity,
+      activity: activeTab === "plan" ? activity : undefined,
       transportMode: activeTab === "plan" ? transportMode : undefined,
       plannedTime: new Date(plannedTime).toISOString(),
       userQuestion: activeTab === "ask" ? (userQuestion || undefined) : undefined,

@@ -211,6 +211,13 @@ function buildPrompt(
     ? `\n\nPertanyaan spesifik dari pengguna:\n"${userQuestion}"\n\nJawab pertanyaan ini secara langsung dalam field "headline" dan "recommendation". Berikan jawaban yang kontekstual dan membantu keputusan mereka.`
     : "";
 
+  // General mode: no planned trip, no chosen activity or transport, and no
+  // question to answer (first load, or an empty submit from the Ask tab).
+  // A question turns it off, otherwise the rules below would forbid answering
+  // things like "motor atau mobil?".
+  const isGeneralMode =
+    !tripContext && !context.activityIntent && !context.transportMode && !userQuestion;
+
   // Only mention transport mode when user is actively planning a trip.
   // Without a trip context, leading with mainTransport causes Gemini to
   // always frame the initial recommendation as "should I ride my vehicle",
@@ -219,15 +226,13 @@ function buildPrompt(
     ? `\n\nPROFIL PENGGUNA (PERSONA):
 Pengguna ini adalah seorang [${userProfile.occupation}] dengan rentang usia [${userProfile.ageGroup}]. Catatan kesehatan: [${userProfile.healthNotes || "Tidak ada"}].
 Instruksi Personalisasi: Sesuaikan rekomendasi dengan gaya hidup dan usia mereka.${
-  !tripContext
+  isGeneralMode
     ? ` Karena tidak ada rencana perjalanan spesifik, ini adalah cek kondisi lingkungan umum. Fokus pada: apakah aman untuk beraktivitas outdoor, risiko cuaca, kualitas udara, atau waktu terbaik keluar rumah. DILARANG KERAS menyebut moda transportasi spesifik (motor, mobil, sepeda, dll) dalam headline maupun rekomendasi.`
     : ` Moda transportasi utama mereka adalah [${userProfile.mainTransport}] — pertimbangkan ini dalam evaluasi rute.`
 } Perhatikan juga Indeks UV (uvIndex) untuk menyarankan pelindung matahari jika UV tinggi (>5).`
     : "";
 
-  // When no activity/transport was explicitly chosen (first-load, general query),
-  // inject a strong directive to keep the recommendation general.
-  const isGeneralMode = !tripContext && !context.activityIntent && !context.transportMode;
+  // In general mode, inject a strong directive to keep the recommendation general.
   const generalModeBlock = isGeneralMode
     ? `\n\nMODE ANALISIS: UMUM (BUKAN RENCANA PERJALANAN)
 Pengguna BELUM memilih aktivitas atau moda transportasi. Ini adalah cek kondisi lingkungan umum.

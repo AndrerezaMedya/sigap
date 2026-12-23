@@ -2,48 +2,7 @@ import type {
   DecisionRecommendation,
   EnvironmentalContext,
   RiskLevel,
-  SourceMeta,
-  WeatherContext,
 } from "@/lib/types";
-
-const FALLBACK_TTL_MS = 1000 * 60 * 30;
-
-function nowIso(): string {
-  return new Date().toISOString();
-}
-
-function createSourceMeta(areaLabel: string): SourceMeta {
-  return {
-    areaLabel,
-    updatedAt: nowIso(),
-    ttlMs: FALLBACK_TTL_MS,
-  };
-}
-
-export function createFallbackWeather(locationLabel: string): WeatherContext {
-  const now = new Date();
-  const hourMs = 60 * 60 * 1000;
-  const sourceMeta = createSourceMeta(locationLabel);
-
-  return {
-    source: "Fallback",
-    locationLabel,
-    analysisDate: now.toISOString(),
-    summary:
-      "Data demo menunjukkan cuaca berawan dengan peluang hujan ringan menjelang sore.",
-    forecast: [0, 1, 2, 3].map((offset) => ({
-      localDatetime: new Date(now.getTime() + offset * hourMs).toISOString(),
-      temperatureCelsius: 29 - Math.min(offset, 2),
-      humidityPercent: 78 + offset * 3,
-      precipitationMm: offset < 2 ? 0 : 1.2,
-      weatherDescription: offset < 2 ? "Berawan" : "Hujan ringan",
-      windSpeedKmh: 8 + offset,
-      cloudCoverPercent: 70 + offset * 5,
-      visibilityText: "Baik",
-    })),
-    sourceMeta,
-  };
-}
 
 /** Used when there is no forecast: it must not judge the weather either way. */
 function createNoForecastRecommendation(
@@ -142,7 +101,7 @@ export function createFallbackRecommendation(
       context.traffic.summary,
       context.flood.summary,
     ],
-    confidence: context.weather.source === "BMKG" ? 0.72 : 0.56,
+    confidence: 0.72,
     bestWindow: upcomingRain ? "Sekarang - 30 menit ke depan" : "1 jam ke depan",
     timeline: context.weather.forecast.slice(0, 4).map((item) => ({
       time: new Date(item.localDatetime).toLocaleTimeString("id-ID", {

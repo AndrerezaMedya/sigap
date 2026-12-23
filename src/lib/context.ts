@@ -37,19 +37,9 @@ export async function buildEnvironmentalContext(
     getFloodAlerts(userContext.lat, userContext.lng, areaLabel),
   ]);
 
-  const weather = weatherResult.status === "fulfilled" 
-    ? weatherResult.value 
-    : {
-        source: "Fallback" as const,
-        locationLabel: userContext.locationName,
-        summary: "Gagal memuat cuaca BMKG.",
-        forecast: [],
-        sourceMeta: {
-          areaLabel,
-          updatedAt: nowIso,
-          ttlMs: 1000 * 60 * 60,
-        },
-      };
+  const weather = weatherResult.status === "fulfilled"
+    ? weatherResult.value
+    : createUnavailableWeather(userContext.locationName);
   const granularArea = weather.locationLabel.split(",")[0]?.trim() || areaLabel;
 
   const microclimateBase = microclimateResult.status === "fulfilled"

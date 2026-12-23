@@ -134,5 +134,5 @@ gcloud run services update sigap-web --region asia-southeast2 \
 - Traffic reflects current conditions, not the chosen departure time.
 - The recommendation endpoint has no authentication or rate limiting.
 - The profile, including health notes, is stored in the browser and sent with each request to the server and on to the Gemini API.
-- External providers can refuse requests; the app then shows fallback values.
+- External providers can refuse requests; the app then shows fallback values, or marks the weather forecast as unavailable.
 - There are no automated tests.

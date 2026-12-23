@@ -61,7 +61,7 @@ export type WeatherPoint = {
 
 export type WeatherContext = {
   /** "Unavailable": no BMKG forecast for this location */
-  source: "BMKG" | "Fallback" | "Unavailable";
+  source: "BMKG" | "Unavailable";
   locationLabel: string;
   analysisDate?: string;
   summary: string;

@@ -515,7 +515,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
         </DocCodeBlock>
         <DefinitionList
           items={[
-            { term: "Status", description: "Terintegrasi dengan cache dan fallback." },
+            { term: "Status", description: "Terintegrasi dengan cache. Kalau BMKG gagal dipanggil, cuaca ditampilkan tidak tersedia." },
             { term: "Rate limit referensi", description: "60 request per menit per IP sesuai dokumentasi BMKG." },
             { term: "Dipakai untuk", description: "Weather summary dan timeline cuaca awal." },
           ]}

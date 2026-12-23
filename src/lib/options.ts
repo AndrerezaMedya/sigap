@@ -15,3 +15,6 @@ export const DEFAULT_DEMO_LOCATION = {
   lng: 107.6188,
   adm4Code: "32.73.14.1002", // Bandung Wetan - Citarum
 };
+
+/** The BMKG forecast above is only shown to users this close to that point. */
+export const BMKG_COVERAGE_RADIUS_KM = 15;

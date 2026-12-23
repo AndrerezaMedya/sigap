@@ -613,6 +613,9 @@ export default function Home() {
                 <div className="card">
                   <h3 className="card-title"><Clock /> Smart Timeline (Proyeksi Waktu)</h3>
                   <div className="timeline" style={{ marginTop: "20px" }}>
+                    {result.recommendation.timeline.length === 0 && (
+                      <div className="timeline-detail">Proyeksi waktu tidak tersedia.</div>
+                    )}
                     {result.recommendation.timeline.map((item, i) => (
                       <div key={i} className="timeline-item">
                         <div className="timeline-time">{item.time}</div>

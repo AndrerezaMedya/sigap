@@ -1,4 +1,6 @@
 import { createFallbackWeather } from "@/lib/fallback";
+import { haversineKm } from "@/lib/geo";
+import { BMKG_COVERAGE_RADIUS_KM, DEFAULT_DEMO_LOCATION } from "@/lib/options";
 import type { WeatherContext, WeatherPoint } from "@/lib/types";
 
 const BMKG_FORECAST_URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca";
@@ -96,6 +98,32 @@ function normalizeBmkgResponse(
     sourceMeta: {
       areaLabel: data.lokasi?.desa || fallbackLabel,
       updatedAt: first?.localDatetime ?? new Date().toISOString(),
+      ttlMs: CACHE_TTL_MS,
+    },
+  };
+}
+
+export function isWithinBmkgCoverage(
+  lat: number | undefined,
+  lng: number | undefined,
+): boolean {
+  if (typeof lat !== "number" || typeof lng !== "number") {
+    return false;
+  }
+
+  const { lat: areaLat, lng: areaLng } = DEFAULT_DEMO_LOCATION;
+  return haversineKm(lat, lng, areaLat, areaLng) <= BMKG_COVERAGE_RADIUS_KM;
+}
+
+export function createUnavailableWeather(locationLabel: string): WeatherContext {
+  return {
+    source: "Unavailable",
+    locationLabel,
+    summary: "Prakiraan cuaca tidak tersedia (di luar area Bandung).",
+    forecast: [],
+    sourceMeta: {
+      areaLabel: locationLabel,
+      updatedAt: new Date().toISOString(),
       ttlMs: CACHE_TTL_MS,
     },
   };

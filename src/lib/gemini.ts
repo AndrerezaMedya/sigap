@@ -263,9 +263,16 @@ Pengguna sedang merencanakan perjalanan dengan detail berikut:
 Fokus UTAMA: Evaluasi apakah rute ini aman dan optimal pada waktu tersebut berdasarkan kondisi lalu lintas, cuaca, dan lingkungan. Headline dan rekomendasi HARUS spesifik tentang perjalanan ini (sebutkan asal, tujuan, atau moda). Jangan memberikan rekomendasi generik tentang cuaca saja.`
     : "";
 
+  const noForecastBlock =
+    context.weather.source === "Unavailable"
+      ? `\n\nPRAKIRAAN CUACA TIDAK TERSEDIA:
+SIGAP hanya memiliki prakiraan BMKG untuk area sekitar Bandung, dan lokasi ini di luar area tersebut.
+JANGAN mengarang suhu, hujan, atau kondisi cuaca. Sebut cuaca hanya bila ada di field microclimate atau wind yang source-nya bukan "Fallback"; jika tidak ada, nyatakan bahwa cuaca tidak diketahui.`
+      : "";
+
   return `Anda adalah SIGAP, Smart Intelligent Guide for Activity Planning.
 
-Tugas Anda adalah mengubah konteks lingkungan menjadi rekomendasi keputusan yang ringkas, praktis, dan manusiawi. Jangan bertindak sebagai chatbot umum. Fokus pada keputusan: aman/tidak untuk beraktivitas, kapan waktu terbaik, risiko utama, dan alasan.${personaBlock}${tripBlock}${generalModeBlock}
+Tugas Anda adalah mengubah konteks lingkungan menjadi rekomendasi keputusan yang ringkas, praktis, dan manusiawi. Jangan bertindak sebagai chatbot umum. Fokus pada keputusan: aman/tidak untuk beraktivitas, kapan waktu terbaik, risiko utama, dan alasan.${personaBlock}${tripBlock}${generalModeBlock}${noForecastBlock}
 
 Pengguna mungkin bertanya dengan bahasa sehari-hari (contoh: "ntar sore mau keluar jam 4, mending pake motor atau mobil?"). Pahami intent mereka dan berikan rekomendasi yang relevan.
 

@@ -61,7 +61,8 @@ export type WeatherPoint = {
 };
 
 export type WeatherContext = {
-  source: "BMKG" | "Fallback";
+  /** "Unavailable": outside the covered area, so there is no forecast at all */
+  source: "BMKG" | "Fallback" | "Unavailable";
   locationLabel: string;
   analysisDate?: string;
   summary: string;

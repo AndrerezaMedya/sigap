@@ -1,4 +1,8 @@
-import { getBmkgWeather } from "@/lib/bmkg";
+import {
+  createUnavailableWeather,
+  getBmkgWeather,
+  isWithinBmkgCoverage,
+} from "@/lib/bmkg";
 import { getAirQuality } from "@/lib/aqi";
 import { getTrafficConditions } from "@/lib/traffic";
 import { getFloodAlerts } from "@/lib/flood";
@@ -15,7 +19,9 @@ export async function buildEnvironmentalContext(
   // Use Promise.allSettled to fetch all contexts concurrently. 
   // If one fails, the others still succeed (Fallback logic).
   const [weatherResult, microclimateResult, aqiResult, trafficResult, windResult, floodResult] = await Promise.allSettled([
-    getBmkgWeather(userContext.adm4Code, userContext.locationName),
+    isWithinBmkgCoverage(userContext.lat, userContext.lng)
+      ? getBmkgWeather(userContext.adm4Code, userContext.locationName)
+      : createUnavailableWeather(userContext.locationName),
     getMicroclimate(userContext.lat, userContext.lng, areaLabel),
     getAirQuality(userContext.lat, userContext.lng, areaLabel),
     getTrafficConditions(

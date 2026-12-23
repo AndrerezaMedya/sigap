@@ -124,7 +124,7 @@ gcloud run services update sigap-web --region asia-southeast2 \
 
 ## Known limitations
 
-- The BMKG forecast is fixed to one area in Bandung (`adm4` code `32.73.14.1002`); it does not yet follow the user's location.
+- The BMKG forecast covers one area in Bandung (`adm4` code `32.73.14.1002`). Within 15 km of it that forecast is used; anywhere else the weather forecast is shown as unavailable.
 - The first recommendation loaded automatically on opening the page uses the default Bandung coordinates, because it is requested before GPS has answered.
 - Traffic reflects current conditions, not the chosen departure time.
 - The recommendation endpoint has no authentication or rate limiting.

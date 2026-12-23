@@ -506,7 +506,9 @@ const DOC_CONTENT: Record<string, DocContent> = {
       <>
         <p>
           Sumber cuaca utama karena datanya spesifik per desa/kelurahan di Indonesia.
-          SIGAP pakai kode ADM4 untuk query prakiraan.
+          SIGAP pakai kode ADM4 untuk query prakiraan. Versi ini baru memakai satu
+          kode di Bandung, jadi di luar radius sekitar 15 km cuaca ditampilkan
+          &quot;tidak tersedia&quot;.
         </p>
         <DocCodeBlock>
           GET https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=&#123;kode_wilayah&#125;

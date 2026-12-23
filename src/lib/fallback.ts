@@ -45,9 +45,36 @@ export function createFallbackWeather(locationLabel: string): WeatherContext {
   };
 }
 
+/** Used when there is no forecast: it must not judge the weather either way. */
+function createNoForecastRecommendation(
+  context: EnvironmentalContext,
+): DecisionRecommendation {
+  return {
+    riskLevel: "moderate",
+    statusLabel: "Data Cuaca Kosong",
+    headline: "Prakiraan cuaca tidak tersedia untuk lokasi ini.",
+    recommendation:
+      "SIGAP baru memiliki prakiraan BMKG untuk area sekitar Bandung. Cek prakiraan setempat sebelum beraktivitas.",
+    reasoning: [
+      context.weather.summary,
+      context.traffic.summary,
+      context.flood.summary,
+    ],
+    confidence: 0.3,
+    bestWindow: "Tidak diketahui",
+    timeline: [],
+    dataNotes: ["Prakiraan cuaca BMKG tidak tersedia di luar area sekitar Bandung."],
+    activityComparison: [],
+  };
+}
+
 export function createFallbackRecommendation(
   context: EnvironmentalContext,
 ): DecisionRecommendation {
+  if (context.weather.source === "Unavailable") {
+    return createNoForecastRecommendation(context);
+  }
+
   const upcomingRain = context.weather.forecast.some((item) =>
     item.weatherDescription.toLowerCase().includes("hujan"),
   );

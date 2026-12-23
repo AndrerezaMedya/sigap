@@ -72,6 +72,10 @@ function normalizeUserContext(value: unknown): UserContext {
       typeof raw.userQuestion === "string" && raw.userQuestion.trim() !== ""
         ? raw.userQuestion.trim()
         : undefined,
+    tripNotes:
+      typeof raw.tripNotes === "string" && raw.tripNotes.trim() !== ""
+        ? raw.tripNotes.trim()
+        : undefined,
     profile:
       raw.profile && typeof raw.profile === "object"
         ? raw.profile
@@ -94,6 +98,7 @@ export async function POST(request: Request) {
             destination: userContext.destination,
             transportMode: userContext.transportMode,
             plannedTime: userContext.plannedTime,
+            notes: userContext.tripNotes,
           }
         : undefined;
 

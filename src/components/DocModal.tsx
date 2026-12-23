@@ -490,7 +490,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
         <DocCodeBlock>POST /api/recommendation</DocCodeBlock>
         <DefinitionList
           items={[
-            { term: "Input", description: "locationName, adm4Code, destination, activity, transportMode, plannedTime, userQuestion, profile." },
+            { term: "Input", description: "locationName, adm4Code, destination, activity, transportMode, plannedTime, userQuestion, tripNotes, profile." },
             { term: "Output", description: "environmentalContext, recommendation, dan generatedBy." },
             { term: "Catatan", description: "Endpoint ini server-side sehingga aman untuk memanggil Gemini dengan API key." },
           ]}

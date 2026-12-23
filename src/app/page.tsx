@@ -123,6 +123,7 @@ export default function Home() {
   const [transportMode, setTransportMode] = useState<TransportMode>("motorcycle");
   const [plannedTime, setPlannedTime] = useState(getNowForInput);
   const [userQuestion, setUserQuestion] = useState("");
+  const [tripNotes, setTripNotes] = useState("");
   const [userProfile, setUserProfile] = useState<import("@/lib/types").UserProfile | null>(null);
   const [geoDetected, setGeoDetected] = useState(false);
 
@@ -241,6 +242,7 @@ export default function Home() {
       transportMode: activeTab === "plan" ? transportMode : undefined,
       plannedTime: new Date(plannedTime).toISOString(),
       userQuestion: activeTab === "ask" ? (userQuestion || undefined) : undefined,
+      tripNotes: activeTab === "plan" ? (tripNotes || undefined) : undefined,
       profile: profileData,
     };
 
@@ -526,6 +528,8 @@ export default function Home() {
             <SigapInputPanel
               userQuestion={userQuestion}
               setUserQuestion={setUserQuestion}
+              tripNotes={tripNotes}
+              setTripNotes={setTripNotes}
               locationName={locationName}
               setLocationName={setLocationName}
               lat={lat}

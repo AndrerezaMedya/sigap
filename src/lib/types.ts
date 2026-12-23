@@ -38,6 +38,8 @@ export type UserContext = {
   transportMode?: TransportMode;
   plannedTime: string;
   userQuestion?: string;
+  /** Optional free-text details for a planned trip */
+  tripNotes?: string;
   profile?: UserProfile;
 };
 

@@ -28,6 +28,8 @@ interface SigapInputPanelProps {
   setUserQuestion: (v: string) => void;
 
   // "Plan" tab
+  tripNotes: string;
+  setTripNotes: (v: string) => void;
   locationName: string;
   setLocationName: (v: string) => void;
   lat: number | undefined;
@@ -57,6 +59,7 @@ const QUICK_PROMPTS = [
 
 export default function SigapInputPanel({
   userQuestion, setUserQuestion,
+  tripNotes, setTripNotes,
   locationName, setLocationName,
   lat, setLat, lng, setLng,
   destination, setDestination,
@@ -70,7 +73,6 @@ export default function SigapInputPanel({
     setActiveTab(tab);
     onTabChange?.(tab);
   }
-  const [tripNotes, setTripNotes] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [transportOpen, setTransportOpen] = useState(false);
   const transportRef = useRef<HTMLDivElement>(null);
@@ -324,11 +326,7 @@ export default function SigapInputPanel({
                     className="sip-notes-input"
                     placeholder="Ada detail tambahan? (opsional) — mis. 'bawa barang banyak' atau 'ada anak kecil'"
                     value={tripNotes}
-                    onChange={(e) => {
-                      setTripNotes(e.target.value);
-                      // inject notes into question context
-                      setUserQuestion(e.target.value);
-                    }}
+                    onChange={(e) => setTripNotes(e.target.value)}
                   />
                 </div>
 

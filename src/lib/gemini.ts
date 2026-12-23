@@ -13,6 +13,7 @@ export interface TripContext {
   destination: string;
   transportMode: TransportMode;
   plannedTime: string; // ISO string
+  notes?: string;
 }
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
@@ -250,7 +251,9 @@ Pengguna sedang merencanakan perjalanan dengan detail berikut:
 - Titik Berangkat  : ${tripContext.origin}
 - Tujuan           : ${tripContext.destination}
 - Moda Transportasi: ${TRANSPORT_LABEL[tripContext.transportMode] ?? tripContext.transportMode}
-- Waktu Berangkat  : ${new Date(tripContext.plannedTime).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" })}
+- Waktu Berangkat  : ${new Date(tripContext.plannedTime).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" })}${
+  tripContext.notes ? `\n- Catatan Pengguna : "${tripContext.notes}" (pertimbangkan dalam rekomendasi)` : ""
+}
 
 Fokus UTAMA: Evaluasi apakah rute ini aman dan optimal pada waktu tersebut berdasarkan kondisi lalu lintas, cuaca, dan lingkungan. Headline dan rekomendasi HARUS spesifik tentang perjalanan ini (sebutkan asal, tujuan, atau moda). Jangan memberikan rekomendasi generik tentang cuaca saja.`
     : "";

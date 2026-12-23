@@ -2,8 +2,13 @@ node_modules
 .next
 out
 dist
-.env
-.env*.local
+# Secrets: never commit these
+.env*
+!.env.example
+env.txt
+*.pem
+*service-account*.json
+*credentials*.json
 *.log
 .vercel
 .DS_Store

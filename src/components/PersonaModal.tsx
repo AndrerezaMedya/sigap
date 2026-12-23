@@ -310,7 +310,7 @@ export default function PersonaModal({ onComplete, onCancel }: PersonaModalProps
             }}>
               <Shield size={16} color="#94A3B8" style={{ marginTop: "2px", flexShrink: 0 }} />
               <p style={{ fontSize: "0.75rem", lineHeight: 1.6, color: "#64748B", margin: 0 }}>
-                Data kesehatan hanya digunakan untuk pemrosesan AI lokal pada sesi Anda, dan tidak disimpan di server permanen.
+                Profil Anda, termasuk catatan kesehatan, disimpan di browser ini dan dikirim ke server SIGAP serta Google Gemini API setiap kali meminta rekomendasi. SIGAP tidak menyimpannya di server.
               </p>
             </div>
           </motion.div>

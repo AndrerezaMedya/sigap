@@ -238,7 +238,8 @@ const DOC_CONTENT: Record<string, DocContent> = {
           yang beda dari pejalan kaki atau orang yang sensitif polusi.
         </p>
         <DocCallout title="Soal penyimpanan">
-          Data persona disimpan di localStorage browser. Nggak perlu bikin akun,
+          Data persona disimpan di localStorage browser, lalu dikirim ke server SIGAP
+          dan Google Gemini setiap kali minta rekomendasi. Nggak perlu bikin akun,
           dan kamu bisa ubah kapan saja lewat tombol &quot;Ubah Profil&quot;.
         </DocCallout>
       </>
@@ -448,7 +449,7 @@ const DOC_CONTENT: Record<string, DocContent> = {
             {
               term: "Persona",
               description:
-                "Disimpan di localStorage browser untuk demo. User dapat mengubahnya lewat tombol Ubah Profil.",
+                "Disimpan di localStorage browser untuk demo, dan dikirim ke server SIGAP serta Google Gemini API (termasuk catatan kesehatan) setiap kali meminta rekomendasi. User dapat mengubahnya lewat tombol Ubah Profil.",
             },
             {
               term: "Gemini API Key",

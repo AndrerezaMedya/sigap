@@ -25,15 +25,11 @@ const FALLBACK_COLOR = "#3B82F6"; // blue (no traffic data)
 
 // ── Route renderer: traffic-colored polylines or fallback blue ────────────────
 function RouteLayer({
-  lat,
-  lng,
   destination,
   trafficData,
   originName,
   destinationName,
 }: {
-  lat: number;
-  lng: number;
   destination?: string;
   trafficData?: EnvironmentalContext["traffic"];
   originName?: string;
@@ -176,35 +172,10 @@ function RouteLayer({
     }
 
     return clearAll;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, mapsLibrary, geometryLibrary, markerLibrary, trafficData?.encodedPolyline, trafficData?.speedReadingIntervals, destination, originName, destinationName]);
 
   return null;
 }
-
-// ── Map styles ────────────────────────────────────────────────────────────────
-const minimalistMapStyle = [
-  { elementType: "geometry", stylers: [{ color: "#f5f5f5" }] },
-  { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#616161" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#f5f5f5" }] },
-  { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
-  { featureType: "administrative.land_parcel", elementType: "labels.text.fill", stylers: [{ color: "#bdbdbd" }] },
-  { featureType: "administrative.neighborhood", stylers: [{ visibility: "off" }] },
-  { featureType: "poi", elementType: "geometry", stylers: [{ color: "#eeeeee" }] },
-  { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#757575" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#e5e5e5" }] },
-  { featureType: "poi.park", elementType: "labels.text.fill", stylers: [{ color: "#9e9e9e" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
-  { featureType: "road.arterial", elementType: "labels.text.fill", stylers: [{ color: "#757575" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#dadada" }] },
-  { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#616161" }] },
-  { featureType: "road.local", elementType: "labels.text.fill", stylers: [{ color: "#9e9e9e" }] },
-  { featureType: "transit.line", elementType: "geometry", stylers: [{ color: "#e5e5e5" }] },
-  { featureType: "transit.station", elementType: "geometry", stylers: [{ color: "#eeeeee" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#e0ebf3" }] },
-  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#9e9e9e" }] },
-];
 
 // ── Map Legend ────────────────────────────────────────────────────────────────
 // Dual-row chip:
@@ -319,8 +290,6 @@ export default function IntelligenceMap({ lat, lng, destination, trafficData, or
       >
         {destination && (
           <RouteLayer
-            lat={lat}
-            lng={lng}
             destination={destination}
             trafficData={trafficData}
             originName={originName}

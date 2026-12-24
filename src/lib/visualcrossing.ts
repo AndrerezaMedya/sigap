@@ -1,4 +1,5 @@
 import { globalCache } from "@/lib/cache";
+import { hourInTimeZone } from "@/lib/time";
 import type { EnvironmentalContext } from "@/lib/types";
 
 const VC_API_URL = "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline";
@@ -13,6 +14,7 @@ type VisualCrossingHour = {
 };
 
 type VisualCrossingResponse = {
+  timezone?: string;
   currentConditions?: {
     feelslike?: number;
     precip?: number;
@@ -80,7 +82,7 @@ export async function getMicroclimate(
     if (!current || hours.length === 0) return fallback;
 
     // Filter cuaca 3 jam ke depan dari sekarang untuk gap-filling
-    const currentHour = new Date().getHours();
+    const currentHour = hourInTimeZone(new Date(), data.timezone);
     const nextHours = hours.filter((h) => {
       const hTime = parseInt(h.datetime.split(":")[0]);
       return hTime > currentHour && hTime <= currentHour + 3;

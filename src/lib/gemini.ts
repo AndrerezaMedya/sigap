@@ -1,4 +1,5 @@
 import { createFallbackRecommendation } from "@/lib/fallback";
+import { DEFAULT_TIME_ZONE, formatLocalDateTime, isIsoInstant } from "@/lib/time";
 import type {
   ActivityType,
   DecisionRecommendation,
@@ -207,6 +208,14 @@ function buildPrompt(
   userProfile?: import("@/lib/types").UserProfile,
   tripContext?: TripContext,
 ): string {
+  const timeZone = context.weather.timeZone ?? DEFAULT_TIME_ZONE;
+  // Every UTC instant in the context is rewritten as local time, otherwise
+  // Gemini reads 06:48Z as early morning when it is 13:48 for the user.
+  const toLocalTime = (_key: string, value: unknown) =>
+    typeof value === "string" && isIsoInstant(value)
+      ? formatLocalDateTime(value, timeZone)
+      : value;
+
   const questionBlock = userQuestion
     ? `\n\nPertanyaan spesifik dari pengguna:\n"${userQuestion}"\n\nJawab pertanyaan ini secara langsung dalam field "headline" dan "recommendation". Berikan jawaban yang kontekstual dan membantu keputusan mereka.`
     : "";
@@ -256,7 +265,7 @@ Pengguna sedang merencanakan perjalanan dengan detail berikut:
 - Titik Berangkat  : ${tripContext.origin}
 - Tujuan           : ${tripContext.destination}
 - Moda Transportasi: ${TRANSPORT_LABEL[tripContext.transportMode] ?? tripContext.transportMode}
-- Waktu Berangkat  : ${new Date(tripContext.plannedTime).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jakarta" })}${
+- Waktu Berangkat  : ${formatLocalDateTime(tripContext.plannedTime, timeZone)}${
   tripContext.notes ? `\n- Catatan Pengguna : "${tripContext.notes}" (pertimbangkan dalam rekomendasi)` : ""
 }
 
@@ -302,8 +311,10 @@ Balas hanya JSON valid tanpa markdown dengan bentuk:
   ]
 }
 
+Waktu sekarang di lokasi pengguna: ${formatLocalDateTime(context.timestamp, timeZone)}. Semua jam di konteks adalah waktu setempat; pakai jam setempat dalam jawaban.
+
 Konteks terstruktur:
-${JSON.stringify(serializeContextForGemini(context), null, 2)}${questionBlock}`;
+${JSON.stringify(serializeContextForGemini(context), toLocalTime, 2)}${questionBlock}`;
 }
 
 export async function generateGeminiRecommendation(

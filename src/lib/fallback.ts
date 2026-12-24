@@ -3,6 +3,7 @@ import type {
   EnvironmentalContext,
   RiskLevel,
 } from "@/lib/types";
+import { formatForecastTime } from "@/lib/time";
 
 /** Used when there is no forecast: it must not judge the weather either way. */
 function createNoForecastRecommendation(
@@ -104,11 +105,7 @@ export function createFallbackRecommendation(
     confidence: 0.72,
     bestWindow: upcomingRain ? "Sekarang - 30 menit ke depan" : "1 jam ke depan",
     timeline: context.weather.forecast.slice(0, 4).map((item) => ({
-      time: new Date(item.localDatetime).toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Asia/Jakarta",
-      }),
+      time: formatForecastTime(item.localDatetime),
       label: item.weatherDescription,
       detail: `${item.temperatureCelsius ?? "-"}°C, kelembapan ${
         item.humidityPercent ?? "-"

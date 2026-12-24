@@ -24,6 +24,7 @@ type BmkgResponse = {
     kotkab?: string;
     kecamatan?: string;
     desa?: string;
+    timezone?: string;
   };
   data?: Array<{
     cuaca?: BmkgForecastItem[] | BmkgForecastItem[][];
@@ -87,6 +88,7 @@ function normalizeBmkgResponse(
     source: "BMKG",
     locationLabel: buildLocationLabel(data, fallbackLabel),
     analysisDate: first?.localDatetime,
+    timeZone: data.lokasi?.timezone,
     summary: first
       ? `${first.weatherDescription} dengan suhu ${first.temperatureCelsius ?? "-"
       }°C dan kelembapan ${first.humidityPercent ?? "-"}%.`

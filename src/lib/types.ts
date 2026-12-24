@@ -64,6 +64,8 @@ export type WeatherContext = {
   source: "BMKG" | "Unavailable";
   locationLabel: string;
   analysisDate?: string;
+  /** IANA zone of the forecast location, e.g. "Asia/Makassar". */
+  timeZone?: string;
   summary: string;
   forecast: WeatherPoint[];
   sourceMeta: SourceMeta;
